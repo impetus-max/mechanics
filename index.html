@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<!--
+==============================================================================
+ 역학과 에너지 시작 페이지: 고치기 전에 여기부터 읽으세요
+==============================================================================
+ 이 안내와 코드 속 설명은 학생 화면에 나타나지 않지만, 저장소가 공개라서 누구나 볼 수 있습니다.
+ 정답, 교사용 화면, 시트 주소는 이 저장소에 올리지 않습니다.
+
+ [주소] https://impetus-max.github.io/mechanics/
+ [하는 일] 소단원이나 탐구활동을 누르면 앱스 스크립트 웹앱이 열립니다. 수업 웹앱과 학생 기록은 이 저장소에 없습니다.
+ [고칠 곳]
+  배포 주소                        = APP_URL. 앱스 스크립트를 새로 배포해 주소가 바뀌면 APP_URL 한 줄만 고칩니다.
+  소단원이나 탐구활동을 더할 때    = UNITS. ready가 true이면 눌러서 열 수 있고, false이면 '준비 중'으로 보입니다.
+  단원 아이콘                      = UNITS의 logo
+  색과 글자 크기                   = 아래 style
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>역학과 에너지</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23b8532f'/%3E%3Cpath d='M8 20 11 5h8M9.6 12.500h6.4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ===== 1. 디자인 ===== 색은 소단원 웹앱의 style.css와 같습니다. */
+:root {
+  color-scheme: light;
+  --bg: #f5f3ec; --card: #fff; --soft: #efece3; --ink: #1f1e1b; --text: #3d3a33; --sub: #6b655a;
+  --line: #e6e1d5; --accent: #b8532f; --accent-ink: #9a4325; --accent-soft: #f7e7df;
+  --serif: "Noto Serif KR", Georgia, serif; --num: "Inter", "Pretendard Variable", Pretendard, sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0; min-height: 100vh; color: var(--text); word-break: keep-all; -webkit-font-smoothing: antialiased;
+  background: radial-gradient(1200px 600px at 100% -10%, #f9ece3 0%, transparent 60%), radial-gradient(900px 500px at -10% 110%, #eef0e6 0%, transparent 55%), var(--bg);
+  background-attachment: fixed;
+  font: 450 17px/1.5 "Pretendard Variable", Pretendard, "Noto Sans KR", system-ui, sans-serif;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding: 30px 24px 40px; }
+h1 { margin: 0 0 22px; font: 700 34px/1.3 var(--serif); color: var(--ink); letter-spacing: -.01em; }
+/* 단원 카드: 넓은 화면은 세 칸, 좁은 화면은 한 칸 */
+.units { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: start; }
+.unit { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px 14px 14px; box-shadow: 0 1px 2px rgb(31 30 27/.05), 0 8px 24px -12px rgb(31 30 27/.16); }
+.head { display: flex; align-items: center; gap: 12px; padding: 0 6px 14px; }
+.logo { width: 46px; height: 46px; flex: none; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(135deg, #c86a45, #9a4325); }
+.logo svg { width: 32px; height: 32px; }
+h2 { flex: 1; margin: 0; font: 700 20px/1.35 var(--serif); color: var(--ink); }
+.soon, .les .soon { flex: none; font-size: 13px; font-weight: 600; color: var(--sub); background: var(--soft); border-radius: 8px; padding: 3px 9px; }
+ul { list-style: none; margin: 0; padding: 0; }
+.unit > ul > li { border-top: 1px solid var(--line); padding: 6px 0; }
+/* 소단원 줄 */
+.les { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px; border-radius: 12px; color: var(--ink); font-weight: 650; font-size: 18px; text-decoration: none; }
+.les b { flex: none; width: 36px; font: 700 17px/1 var(--num); color: var(--accent-ink); }
+.les span { flex: 1; }
+a.les::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 6px; border: solid var(--accent); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+/* 탐구활동 줄: 소단원 이름과 같은 자리에서 시작합니다. */
+.lab { display: block; min-height: 44px; margin-left: 48px; padding: 6px 8px; border-radius: 10px; color: var(--text); font-size: 15px; line-height: 1.45; text-decoration: none; }
+.lab small { display: block; font-size: 13px; font-weight: 600; color: var(--accent-ink); }
+a:hover, a:active { background: var(--accent-soft); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: -1px; }
+/* 아직 열리지 않는 소단원 */
+.off, .off b { color: var(--sub); font-weight: 500; }
+@media (max-width: 940px) { .units { grid-template-columns: 1fr; max-width: 640px; margin: 0 auto; } h1 { max-width: 640px; margin-inline: auto; } }
+@media (max-width: 480px) { .wrap { padding: 22px 14px 30px; } h1 { font-size: 28px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>역학과 에너지</h1>
+<div class="units" id="units"></div>
+</main>
+<script>
+/* ===== 2. 배포 주소 ===== 뒤에 ?page=번호를 붙여 엽니다. 주소는 이 한 줄만 고치면 됩니다. */
+const APP_URL = 'https://script.google.com/a/macros/senedu.kr/s/AKfycbztjAhM1EWkgFqRCDSkvPPa8fAGxmUPLNIv_U2Z_iMmmq0lS3DfrnHgdxaAjHah8tnb/exec';
+/* ===== 3. 단원과 소단원 ===== page: 주소의 번호 / no와 name: 화면에 보이는 번호와 이름 / ready: 웹앱이 있으면 true / labs: 탐구활동 */
+const UNITS = [
+ {
+  "title": "Ⅰ. 시공간과 운동",
+  "logo": "<div class=\"logo\" role=\"img\" aria-label=\"힘 벡터 F\"><svg viewBox=\"0 0 24 24\"><path d=\"M5 4.2h12M14 1.6l3.4 2.6L14 6.8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8 21.5 11 9.5h8M9.6 15.3h6.4\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></div>",
+  "lessons": [
+   {
+    "page": "11",
+    "no": "1-1",
+    "name": "물체의 운동",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1101",
+      "no": "탐구활동 1",
+      "name": "놀이 기구의 운동 분석하기"
+     },
+     {
+      "page": "1102",
+      "no": "탐구활동 2",
+      "name": "스마트카트로 운동 예측하기"
+     }
+    ]
+   },
+   {
+    "page": "12",
+    "no": "1-2",
+    "name": "포물선 운동",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1201",
+      "no": "탐구활동 1",
+      "name": "포물선 운동 동영상 분석하기"
+     }
+    ]
+   },
+   {
+    "page": "13",
+    "no": "1-3",
+    "name": "방향이 변하는 운동",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1301",
+      "no": "탐구활동 1",
+      "name": "구심력의 크기와 주기의 관계 알아보기"
+     }
+    ]
+   },
+   {
+    "page": "14",
+    "no": "1-4",
+    "name": "케플러 법칙과 중력",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1401",
+      "no": "탐구활동 1",
+      "name": "행성 관측 데이터로 케플러 법칙 확인하기"
+     }
+    ]
+   },
+   {
+    "page": "15",
+    "no": "1-5",
+    "name": "탈출 속도",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1501",
+      "no": "탐구활동 1",
+      "name": "운동량 보존으로 우주선의 추진 원리 알아보기"
+     }
+    ]
+   },
+   {
+    "page": "16",
+    "no": "1-6",
+    "name": "일반 상대성 이론",
+    "ready": true,
+    "labs": [
+     {
+      "page": "1601",
+      "no": "탐구활동 1",
+      "name": "승강기의 가속도와 몸무게 변화의 관계 알아보기"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Ⅱ. 열과 에너지",
+  "logo": "<div class=\"logo\" role=\"img\" aria-label=\"열 Q\"><svg viewBox=\"0 0 24 24\"><path d=\"M8.6 5.6q-1.5-1.3 0-2.5t0-2.3M12.8 5.6q-1.5-1.3 0-2.5t0-2.3M17 5.6q-1.5-1.3 0-2.5t0-2.3\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><path d=\"M13.6 8.6c3.6 0 5.4 2.4 4.7 5.8s-3.5 5.8-7 5.8-5.4-2.4-4.7-5.8 3.5-5.8 7-5.8ZM12 16.6q2.4.3 3.3 3t3.7 2.7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg></div>",
+  "lessons": [
+   {
+    "page": "21",
+    "no": "2-1",
+    "name": "단열과 열팽창",
+    "ready": true,
+    "labs": [
+     {
+      "page": "2101",
+      "no": "탐구활동 1",
+      "name": "단열재의 종류에 따른 보온과 보냉 효과 비교하기"
+     }
+    ]
+   },
+   {
+    "page": "22",
+    "no": "2-2",
+    "name": "이상 기체 법칙",
+    "ready": true,
+    "labs": [
+     {
+      "page": "2201",
+      "no": "탐구활동 1",
+      "name": "센서를 이용하여 기체의 압력, 부피, 온도 관계 분석하기"
+     }
+    ]
+   },
+   {
+    "page": "23",
+    "no": "2-3",
+    "name": "열역학 제1법칙",
+    "ready": true,
+    "labs": [
+     {
+      "page": "2301",
+      "no": "탐구활동 1",
+      "name": "기체가 하는 일과 내부 에너지 변화 관찰하기"
+     }
+    ]
+   },
+   {
+    "page": "24",
+    "no": "2-4",
+    "name": "열기관",
+    "ready": true,
+    "labs": []
+   },
+   {
+    "page": "25",
+    "no": "2-5",
+    "name": "열역학 제2법칙",
+    "ready": true,
+    "labs": [
+     {
+      "page": "2501",
+      "no": "탐구활동 1",
+      "name": "상자 속 구슬의 분포 관찰하기"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "title": "Ⅲ. 탄성파와 소리",
+  "logo": "<div class=\"logo\" role=\"img\" aria-label=\"파장 람다와 물결\"><svg viewBox=\"0 0 24 24\"><path d=\"M8.2 2.2c2 0 2.7.9 3.4 2.8l3.9 10.2M11.9 6.6 7.6 15.2\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M2.5 20q2.4-3.6 4.75 0t4.75 0 4.75 0 4.75 0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.7\" stroke-linecap=\"round\"/></svg></div>",
+  "lessons": [
+   {
+    "page": "31",
+    "no": "3-1",
+    "name": "단진동",
+    "ready": true,
+    "labs": []
+   },
+   {
+    "page": "32",
+    "no": "3-2",
+    "name": "탄성파",
+    "ready": true,
+    "labs": [
+     {
+      "page": "3201",
+      "no": "탐구활동 1",
+      "name": "용수철로 종파와 횡파의 진행 속력 측정하기"
+     }
+    ]
+   },
+   {
+    "page": "33",
+    "no": "3-3",
+    "name": "도플러 효과",
+    "ready": true,
+    "labs": [
+     {
+      "page": "3301",
+      "no": "탐구활동 1",
+      "name": "도플러 효과 측정하기"
+     }
+    ]
+   },
+   {
+    "page": "34",
+    "no": "3-4",
+    "name": "음파의 간섭",
+    "ready": true,
+    "labs": []
+   },
+   {
+    "page": "35",
+    "no": "3-5",
+    "name": "정상파",
+    "ready": true,
+    "labs": [
+     {
+      "page": "3501",
+      "no": "탐구활동 1",
+      "name": "정상파를 이용한 음파의 진행 속력 측정하기"
+     }
+    ]
+   }
+  ]
+ }
+];
+/* ===== 4. 화면 만들기 ===== 같은 탭에서 엽니다. APP_URL이 비어 있으면 누를 수 없는 이름으로 보입니다. */
+const link = (page, cls, inner) => APP_URL ? `<a class="${cls}" href="${APP_URL}?page=${page}">${inner}</a>` : `<div class="${cls}">${inner}</div>`;
+document.getElementById('units').innerHTML = UNITS.map(u => {
+  const none = u.lessons.every(l => !l.ready), soon = '<span class="soon">준비 중</span>';
+  return `<section class="unit"><div class="head">${u.logo}<h2>${u.title}</h2>${none ? soon : ''}</div><ul>` + u.lessons.map(l => {
+    const inner = `<b>${l.no}</b><span>${l.name}</span>`;
+    return '<li>' + (l.ready ? link(l.page, 'les', inner) : `<div class="les off">${inner}${none ? '' : soon}</div>`) +
+      l.labs.map(b => link(b.page, 'lab', `<small>${b.no}</small>${b.name}`)).join('') + '</li>';
+  }).join('') + '</ul></section>';
+}).join('');
+</script>
+</body>
+</html>
